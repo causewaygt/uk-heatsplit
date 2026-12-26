@@ -2530,7 +2530,7 @@
 //   x: major - new data source or new panel
 //   y: minor - update to an existing data source or anchor (e.g. price cap, ECUK)
 //   z: patch - wording or formatting change
-const SITE_VERSION = '9.66.1';
+const SITE_VERSION = '9.67.0';
 document.addEventListener('DOMContentLoaded', () => {
   const el = document.getElementById('siteversion');
   if(el) el.textContent = 'v' + SITE_VERSION + ' \u00b7 ';
@@ -7078,8 +7078,11 @@ let PEAK_TH=32.1;                   // GW thermal peak for the programme
             'cooling anchor 10.4 \u2192 11.0 TWh (+5.7%) for the same year, ' +
             'which belongs in a run of its own',
        what:'the annual level for every non-gas fuel, and the cooling anchor'},
-      {k:'Ofgem price cap', have:'current quarter', state:'due', due:'2027-01-01',
-       note:'quarterly', what:'the unit prices every cost chart is drawn at'},
+      {k:'Ofgem price cap', have:'Jan\u2013Mar 2027, in force 1 Jan', state:'due',
+       due:'2027-04-01',
+       note:'quarterly \u2014 April rates announced 23 Feb 2027, and that row ' +
+            'carries a VAT step: electricity returns to 5% on 1 Apr',
+       what:'the unit prices every cost chart is drawn at'},
       {k:'EGEC / EGC Country Update', have:'EGC 2025 (2024 reporting year)',
        state:'held', note:'in use — builds the 30-country chart in panel 6',
        what:'installed geothermal capacity and the country comparison'},
