@@ -363,6 +363,26 @@ CAP_HISTORY = [
     # commodity, and the wholesale basis of the heat-price chart is the view
     # that is unaffected by either.
     ("2026-10-01", 7.97, 26.32),
+    # 1 Jan 2027, announced 25 Nov 2026. The cap rose 26% to GBP 2,166 for a
+    # typical dual-fuel direct debit household, and the two fuels moved very
+    # differently: gas 7.97 -> 10.96 (+37.5%), electricity 26.32 -> 32.69
+    # (+24.2%). THE SPARK GAP THEREFORE NARROWS, 3.30 -> 2.98, and it narrows
+    # because gas got dearer rather than because electricity got cheaper -
+    # which is why the break-even SPF against an 83.5% boiler falls from 2.76
+    # to 2.49 while the value of every point of SPF RISES with the electricity
+    # price. Expect the gas-versus-ground-source margin on the domestic cap to
+    # more than double, 1.42p -> 3.04p per useful kWh. The published panel
+    # blends domestic and services, and the services share is priced at
+    # QEP non-domestic rates that do not move with the cap, so the headline
+    # figures move by less than that.
+    #
+    # VAT, per the note at the head of this table: electricity's 32.69 is
+    # still a ZERO-VAT figure, gas's 10.96 includes its 5%. Both are as-paid,
+    # which is this table's convention, so neither is adjusted here. The
+    # APRIL 2027 row is the one that needs care - electricity VAT returns on
+    # 1 Apr, so that row carries a ~5% step with no change in the underlying
+    # price. Ofgem announces it on 23 Feb 2027.
+    ("2027-01-01", 10.96, 32.69),
 ]
 # Oil/bio/heat-network/solid unit prices are flagged estimates, held flat
 # across the history window (no reliable weekly series; noted in methods).

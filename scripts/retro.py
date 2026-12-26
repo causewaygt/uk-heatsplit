@@ -96,10 +96,35 @@ SUMMER_HDD_FULL = 3.0
 # 2024/25 (WO 8 Oct 2024): margin 5.2 GW at 8.8% of ACS peak, so ACS peak
 #   59.8 GW and total 65.0. NESO de-rated 30,532 MW of installed wind to
 #   4,416 MW, giving 60.6 GW dispatchable.
+#   (The 8.8% here is rounded: 5.2 / 0.088 is 59.1, not the 59.8 used on the
+#   next line. 59.8 is right and reproduces the stored 60.6; the percentage
+#   as published was nearer 8.7. Noted 26 Dec 2026 so the next person to
+#   re-derive this row does not reproduce the rounding and get 59.9.)
 # 2025/26 (WO 9 Oct 2025): margin 6.1 GW at 10.0%, so ACS peak 61.0 GW and
 #   total 67.1. De-rated wind is not published in the summaries; scaled with
 #   installed capacity growth to ~4.8 GW, giving 62.3 GW. DAGGERED - the wind
 #   de-rating is the estimated part, not the margin.
+# 2026/27 (WO Oct 2026, corrected 27 Oct): APPENDIX D BASIS, p28. NESO changed
+#   the capacity assessment model this year, so for the first time the headline
+#   is not comparable with the rows above it. The headline margin is 5.9 GW at
+#   9.5% of ACS peak, giving ACS 62.1 and a total of 68.0 GW - and the Outlook
+#   states 68 GW itself, so this derivation reproduces NESO's own arithmetic.
+#   Appendix D gives the SAME winter at 5.2 GW (8.4%) under the PREVIOUS model,
+#   for a total of 67.1 GW - identical to last winter. Taking the headline
+#   would record a 0.7 GW rise in the fleet that is largely a change of
+#   definition; Appendix D keeps every row here derived the same way, which is
+#   the only reason this table is a series rather than three numbers. Appendix
+#   D it is, and the choice is declared rather than silent.
+#   De-rated wind is still not published as a number: Figure 1 (p8) carries it
+#   only as a chart segment, and the 5.4 GW EFC on p6 is an illustrative
+#   example, not this winter's figure. Taken at ~5.0 GW, giving 62.1. DAGGERED
+#   for the same reason 2025/26 is. The span of defensible wind values,
+#   4.6-5.6 GW, puts this between 62.5 and 61.5, and the finding - flat to
+#   slightly down on last winter, not up - holds across all of it.
+#   TO RETIRE BOTH DAGGERS: NESO's Capacity Market de-rating factors, published
+#   with the Electricity Capacity Report, give a dated wind EFC percentage.
+#   Applying it to installed capacity would put 2025/26 and 2026/27 on a stated
+#   basis instead of an estimated one.
 #
 # Each winter is now tested against ITS OWN fleet. Before 12 Aug 2026 a single
 # 62.0 was applied to every hour, which was defensible while the store held one
@@ -107,8 +132,9 @@ SUMMER_HDD_FULL = 3.0
 DISPATCH_BY_WINTER = {
     2024: 60.6,      # winter 2024/25, labelled by its OPENING year
     2025: 62.3,      # winter 2025/26
+    2026: 62.1,      # winter 2026/27 † - see the Appendix D note above
 }
-DISPATCH_DERATED_GW = 62.3       # fallback and headline; the latest winter
+DISPATCH_DERATED_GW = 62.1       # fallback and headline; the latest winter
 
 
 def winter_of(when):
