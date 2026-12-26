@@ -2530,7 +2530,7 @@
 //   x: major - new data source or new panel
 //   y: minor - update to an existing data source or anchor (e.g. price cap, ECUK)
 //   z: patch - wording or formatting change
-const SITE_VERSION = '9.67.0';
+const SITE_VERSION = '9.68.0';
 document.addEventListener('DOMContentLoaded', () => {
   const el = document.getElementById('siteversion');
   if(el) el.textContent = 'v' + SITE_VERSION + ' \u00b7 ';
@@ -7072,11 +7072,12 @@ let PEAK_TH=32.1;                   // GW thermal peak for the programme
     // Anything whose cadence is not actually known says so instead of
     // guessing. Update these by hand when you ingest an edition.
     const MANUAL = [
-      {k:'DESNZ ECUK End Use tables', have:'2025 edition (calendar 2024)',
-       state:'pending',
-       note:'2026 edition read 21 Nov 2026, not adopted \u2014 it moves the ' +
-            'cooling anchor 10.4 \u2192 11.0 TWh (+5.7%) for the same year, ' +
-            'which belongs in a run of its own',
+      {k:'DESNZ ECUK End Use tables', have:'2026 edition (calendar 2025)',
+       state:'held',
+       note:'adopted 26 Dec 2026 \u2014 next edition September 2027. The ' +
+            'move merged a revision with a year: DESNZ revised 2024 up 3.1% ' +
+            'and 2025 then came in 2.9% below it, so the gas anchor shifted ' +
+            'only +0.1% net while its basis moved twice',
        what:'the annual level for every non-gas fuel, and the cooling anchor'},
       {k:'Ofgem price cap', have:'Jan\u2013Mar 2027, in force 1 Jan', state:'due',
        due:'2027-04-01',
