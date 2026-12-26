@@ -357,7 +357,7 @@ ANNUAL_TWH = {
 # --- prices ------------------------------------------------------------------
 # Ofgem price cap, GB direct-debit average unit rates incl VAT, p/kWh, by
 # cap-period start date. Sourced: Ofgem quarterly announcements.
-# EXTEND QUARTERLY (next: 1 Jan 2027 rates, announced by ~25 Nov 2026).
+# EXTEND QUARTERLY (next: 1 Apr 2027 rates, announced 23 Feb 2027).
 # NOTE for that row: electricity VAT is suspended only to 31 Mar 2027,
 # so the January row is still a 0% VAT figure and the APRIL 2027 row
 # returns to 5%. Check which basis Ofgem quotes before entering either.
@@ -491,6 +491,19 @@ NONDOM_PRICES_HISTORY = [
     ("2025-10-01", 5.07, 23.99),
     ("2026-01-01", 5.16, 24.14),
     ("2026-04-01", 5.28, 24.51),
+    # Q3 2026, from Quarterly Energy Prices December 2026 (published Dec 2026,
+    # covering Jul-Sep 2026). Gas is up 15% on the quarter, the same wholesale
+    # move that drove the January cap.
+    #
+    # TAKEN FROM THE RELEASE TEXT, NOT THE TABLE, and the justification is a
+    # cross-check rather than a source: the September 2026 release quotes Q2
+    # 2026 at "an average of 24.5 pence per kWh" for electricity and "an
+    # average price of 5.3 pence per kWh" for gas, which reproduces the
+    # 2026-04-01 row above to the decimal. So the headline averages in the
+    # release text are on the same basis as this series. Confirm against table
+    # 3.4.2 when convenient; if it disagrees, the table wins and this comment
+    # is the record of why the row said what it said.
+    ("2026-07-01", 6.07, 24.18),
 ]
 
 # Domestic prices BEFORE the cap table starts, p/kWh, ANNUAL.
