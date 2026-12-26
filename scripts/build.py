@@ -186,7 +186,11 @@ COOL_BASE = "15.5"
 # one-line addition to fetch_degree_days unmissable.
 DEFICIT_BASE = "20.0"
 
-ECUK_UK_GAS_SPACE_HEAT_TWH_2024 = 258.1
+# RE-ANCHORED 26 Dec 2026: ECUK 2025/calendar 2024 at 258.1 -> ECUK 2026/
+# calendar 2025 at 258.3 (U3 186.0 + U5 72.3). The +0.1% is the net of a
+# +3.1% revision to 2024 and a -2.9% year, which is why the calibration ratio
+# will look untouched while its basis moved twice. See ANNUAL_TWH above.
+ECUK_UK_GAS_SPACE_HEAT_TWH_2025 = 258.3
 # Retained for the gas space-heat calibration anchor only, and now sourced to
 # the same NISRA figures as the per-fuel table below rather than sitting at a
 # slightly different value.
@@ -245,22 +249,58 @@ def gb_share(key):
     if key.startswith("gas"):
         return GB_SHARE["gas"]
     return GB_SHARE["default"]
-ECUK_ANCHOR_STATUS = ("ECUK 2025 U3+U5, calendar 2024, UK; GB share and "
+ECUK_ANCHOR_STATUS = ("ECUK 2026 U3+U5, calendar 2025, UK; GB share and "
                       "weather normalisation applied")
 
-# UK TWh, ECUK 2025 End Use tables (calendar 2024). space = HDD-shaped,
+# UK TWh, ECUK 2026 End Use tables (calendar 2025). space = HDD-shaped,
 # dhw/flat = constant, cool = 50% flat + 50% CDD-shaped.
+#
+# RE-ANCHORED 26 Dec 2026 from ECUK 2025/calendar 2024 to ECUK 2026/calendar
+# 2025, published 24 Sep 2026. ANCHOR_EPOCH 3.
+#
+# THE MOVE IS TWO MOVES AND THEY PARTLY CANCEL. Taken in one run, as this was,
+# the net change hides a revision and a year-on-year change of similar size and
+# opposite sign. Decomposed - old edition at 2024, new edition at 2024, new
+# edition at 2025 - the parts are:
+#
+#   constant        code   2024 new    2025   revision     year      net
+#   gas_dhw         64.6       66.0    65.0      +2.2%    -1.5%    +0.6%
+#   elec_space      21.2       22.3    22.7      +5.2%    +1.8%    +7.1%
+#   elec_dhw         5.4        5.6     5.7      +3.7%    +1.8%    +5.6%
+#   oil_space       45.6       45.6    45.6       0.0%     0.0%     0.0%
+#   bio_space       23.8       24.3    25.4      +2.1%    +4.5%    +6.7%
+#   bio_dhw          3.5        3.7     4.0      +5.7%    +8.1%   +14.3%
+#   heat_networks    6.1        6.1     6.2       0.0%    +1.6%    +1.6%
+#   solid            2.0        2.0     1.5       0.0%   -25.0%   -25.0%
+#   cooling_vent    10.4       11.0    11.1      +5.8%    +0.9%    +6.7%
+#   gas space heat 258.0      265.9   258.3      +3.1%    -2.9%    +0.1%
+#
+# Read the gas space-heat row before trusting the calibration ratio: it moves
+# +0.1% net, which looks like nothing happening, while DESNZ revised 2024 up
+# 3.1% and 2025 then came in 2.9% below that. The ratio will barely move and
+# its basis moved twice. Four constants - gas_dhw, elec_space, elec_dhw and
+# cooling_vent - move MORE on revision than on the year.
+#
+# Two findings that are real rather than revision: solid fuel fell 25% in one
+# year with no revision component at all, and bio_dhw rose 8.1%.
+#
+# Rebuild any of this with scripts/ecuk_extract.py <workbook> <year>. Two traps
+# it encodes: the workbook is in ktoe (x 0.01163), and Table U5's sub-sector
+# column carries a 'Total' row alongside the nine real sub-sectors, so summing
+# the column naively DOUBLES every services figure - 20.9 TWh of cooling and
+# ventilation instead of 10.4, which looks plausible until it is checked
+# against the workbook's own total.
 ANNUAL_TWH = {
-    "gas_dhw":       64.7,   # U3 55.6 + U5 hot water 9.1
-    "elec_space":    21.2,   # U3 13.7 + U5 heating 7.5
-    "elec_dhw":       5.4,   # U3 3.8 + U5 1.6
-    "oil_space":     45.7,   # U3 21.9 + U5 23.8
-    "oil_dhw":        5.3,
-    "bio_space":     23.8,   # U3 bio 12.1 + U5 'other' 11.7
-    "bio_dhw":        3.5,
+    "gas_dhw":       65.0,   # U3 55.4 + U5 hot water 9.6
+    "elec_space":    22.7,   # U3 14.7 + U5 heating 8.0
+    "elec_dhw":       5.7,   # U3 4.0 + U5 1.7
+    "oil_space":     45.6,   # U3 21.6 + U5 24.0
+    "oil_dhw":        5.2,   # U3 only - there is no services oil DHW line
+    "bio_space":     25.4,   # U3 bio 13.5 + U5 'other' 11.9
+    "bio_dhw":        4.0,   # U3 only
     "heat_networks":  6.2,   # U3 3.2 + U5 3.0
-    "solid":          2.0,
-    "cooling_vent":  10.4,   # U5 cooling & ventilation electricity
+    "solid":          1.5,   # U3 TOTAL, not its space-heating line
+    "cooling_vent":  11.1,   # U5 cooling & ventilation electricity
 }
 # DO NOT TURN cooling_vent INTO AN ANNUAL SERIES. Tested 21 Nov 2026 against
 # ECUK 2026 and ECUK 2025 End Use tables, Table U5, because the obvious fix for
@@ -294,10 +334,17 @@ ANNUAL_TWH = {
 # between editions: 5.7%. Re-anchoring annually would redraw bars for years
 # already published, by more than the movement being claimed.
 #
-# NOTE for whoever re-anchors this constant: 10.4 is calendar 2024 from the
-# ECUK 2025 edition. ECUK 2026 puts the SAME YEAR at 11.0 TWh. That is a 5.7%
-# level change with no change in cooling, so the bump belongs in a run of its
-# own where it can be seen, not folded into another change.
+# RE-ANCHORED 26 Dec 2026, and the prediction this note carried was right.
+# The constant was 10.4, calendar 2024 from the ECUK 2025 edition. ECUK 2026
+# puts THAT SAME YEAR at 11.0 - a 5.8% level change with no change in cooling -
+# and calendar 2025 at 11.1. So of the move to 11.1, +5.8% is revision and
+# +0.9% is the year: this line was revised harder between editions than it
+# moved between years, exactly as the figures below predict.
+#
+# The note used to say the bump belonged in a run of its own. It was NOT given
+# one: the re-anchor was taken as a single run by choice, so this constant's
+# revision is mixed in with the rest of ANCHOR_EPOCH 3. The decomposition is
+# recorded above ANNUAL_TWH instead, which is the second-best record of it.
 #
 # WHAT WOULD ACTUALLY WORK is the method DESNZ itself uses where it has the
 # inputs: Table U8 publishes heat-pump electricity annually, 2014-2025, and
@@ -1236,8 +1283,12 @@ def load_previous():
         return {}
 
 
-ANCHOR_YEAR = 2024   # ECUK vintage the space-heat anchor is drawn from;
-#                      moves to 2025 at the ECUK 2026 re-anchor. The
+ANCHOR_YEAR = 2025   # ECUK vintage the space-heat anchor is drawn from;
+#                      moved 2024 -> 2025 on 26 Dec 2026 at the ECUK 2026
+#                      re-anchor. BEFORE THE FIRST RUN ON THIS VALUE, check
+#                      the degree-day fetch covers calendar 2025 in full:
+#                      the span is computed from this constant, and a fetch
+#                      that was sized for 2024 will clip it. The
 #                      weather normalisation divides by this year's HDD,
 #                      so the degree-day fetch must ALWAYS cover it in
 #                      full - a rolling window silently clips January and
@@ -1272,7 +1323,7 @@ HISTORY_SCHEMA = 9   # 2: indig_pct at one decimal (restated Jul 2026)
 # reordered to write only on success. Return to False afterwards.
 FORCE_RESTATE = False
 
-ANCHOR_EPOCH = 2     # 1: introduced 8 Aug 2026 with the anchor-year fix.
+ANCHOR_EPOCH = 3     # 1: introduced 8 Aug 2026 with the anchor-year fix.
                      # 2: 17 Aug 2026. Ventilation removed from "cooling"
                      #    throughout. Every stored week computed before this
                      #    carries cooling AND ventilation in its cooling
@@ -1282,9 +1333,21 @@ ANCHOR_EPOCH = 2     # 1: introduced 8 Aug 2026 with the anchor-year fix.
                      #    the same week now computes a different number, so
                      #    epoch rather than schema. Restates every week still
                      #    inside the live gas window.
-                     #    No basis change has been made since, so this
-                     #    has not yet been bumped - the next entry goes
-                     #    here, NOT on the schema list above.
+                     # 3: 26 Dec 2026. ECUK re-anchor, 2025 edition/calendar
+                     #    2024 -> 2026 edition/calendar 2025. ANNUAL_TWH,
+                     #    ECUK_UK_GAS_SPACE_HEAT_TWH and ANCHOR_YEAR all move
+                     #    together, so every stored week computed before this
+                     #    was levelled on a different year of a different
+                     #    edition. A pure BASIS change: restates every week
+                     #    still inside the live gas window.
+                     #    TAKEN AS ONE RUN BY CHOICE, knowing it merges a
+                     #    revision with a year. The decomposition is in the
+                     #    comment above ANNUAL_TWH and should be read with
+                     #    the restatement line in the log, because the two
+                     #    parts cancel on the gas anchor: net +0.1% over a
+                     #    +3.1% revision and a -2.9% year. A ratio that does
+                     #    not move here is not evidence that nothing changed.
+                     #    The next entry goes here, NOT on the schema list.
 
 
 def _fuel_block(r):
@@ -1786,7 +1849,7 @@ def main():
     # WINDOW_DAYS, which is now two years; summing all of it double-counts
     # the year and halves every share computed against it.
     hdd_12m = sum(hdd_series[-ANNUAL_DAYS:])
-    anchor_gb = ECUK_UK_GAS_SPACE_HEAT_TWH_2024 * GB_SHARE_OF_UK_GAS_HEAT
+    anchor_gb = ECUK_UK_GAS_SPACE_HEAT_TWH_2025 * GB_SHARE_OF_UK_GAS_HEAT
     # Refuse to weather-normalise on a truncated reference year: a
     # partial anchor year understates its HDD, inflates the anchor and
     # flatters the ratio, all without any visible failure.
@@ -1858,7 +1921,7 @@ def main():
     calibration = {
         "model_12m_gas_space_heat_TWh": round(annual_space_twh, 1),
         "ecuk_anchor_TWh": round(anchor_scaled, 1),
-        "anchor_raw_UK_2024_TWh": ECUK_UK_GAS_SPACE_HEAT_TWH_2024,
+        "anchor_raw_UK_2025_TWh": ECUK_UK_GAS_SPACE_HEAT_TWH_2025,
         "gb_share": GB_SHARE_OF_UK_GAS_HEAT,
         "anchor_year": ANCHOR_YEAR,
         "anchor_year_days": _anchor_days,
